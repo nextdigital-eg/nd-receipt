@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إيصال إلكتروني مجاني — اطبع إيصال متوافق مع منظومة الضرائب</title>
+<style>
+  :root { --ink:#1c1a17; --muted:#6b6459; --line:#d9d2c5; --paper:#fffdf8; --bg:#efe9dd; --accent:#0f6b52; --warn:#8a3b2e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif; }
+  header.top { padding:22px 20px 6px; max-width:1080px; margin:0 auto; }
+  header.top h1 { font-size:22px; margin:0 0 6px; }
+  header.top p { margin:0; color:var(--muted); font-size:13.5px; line-height:1.8; }
+  .layout { max-width:1080px; margin:0 auto; padding:18px 20px 70px; display:grid; gap:22px; grid-template-columns:1fr minmax(320px,400px); align-items:start; }
+  @media (max-width:860px){ .layout{ grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 18px 20px; }
+  .card h2 { font-size:14.5px; margin:0 0 14px; font-weight:700; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px 12px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px 12px; }
+  label { display:block; font-size:11.5px; color:var(--muted); margin-bottom:4px; }
+  input, select { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:9px; font:inherit; font-size:13px; background:#fffdf8; color:var(--ink); }
+  input:focus, select:focus { outline:2px solid #cfe4db; border-color:var(--accent); }
+  .row { margin-bottom:10px; }
+  table.items { width:100%; border-collapse:collapse; margin-top:4px; }
+  table.items th { font-size:11px; color:var(--muted); font-weight:600; text-align:right; padding:0 0 6px; }
+  table.items td { padding:4px 0; }
+  table.items input { padding:7px 8px; font-size:12.5px; }
+  table.items td.n input { text-align:left; direction:ltr; }
+  .btn { border:0; border-radius:10px; padding:11px 16px; font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
+  .btn.primary { background:var(--accent); color:#fff; }
+  .btn.ghost { background:#f1ece1; color:var(--ink); }
+  .btn.link { background:none; color:var(--warn); padding:6px 8px; font-weight:500; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .errs { margin:10px 0 0; padding:10px 14px; border-radius:10px; background:#fbeee9; color:var(--warn); font-size:12.5px; display:none; }
+  .errs.show { display:block; }
+  .errs li { margin:3px 0; }
+  /* receipt */
+  .receipt { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:20px 18px; font-size:13px; }
+  .receipt .brand { text-align:center; }
+  .receipt .brand .name { font-size:20px; font-weight:700; }
+  .receipt .brand .meta { font-size:11.5px; color:var(--muted); line-height:1.8; margin-top:4px; }
+  .receipt hr { border:0; border-top:1px dashed var(--line); margin:13px 0; }
+  .kv { display:flex; justify-content:space-between; font-size:12px; line-height:1.95; }
+  .kv .k { color:var(--muted); }
+  .rt { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .rt th { text-align:right; font-size:11px; color:var(--muted); border-bottom:1px solid var(--line); padding-bottom:5px; font-weight:600; }
+  .rt td { padding:6px 0; border-bottom:1px dotted #e6dfd1; }
+  .rt td.num { text-align:left; direction:ltr; width:74px; }
+  .rt td.q { width:30px; color:var(--muted); }
+  .tot { margin-top:10px; font-size:13px; }
+  .tot .r { display:flex; justify-content:space-between; padding:2px 0; }
+  .tot .r.g { font-size:16px; font-weight:700; border-top:1px solid var(--ink); margin-top:7px; padding-top:7px; }
+  .qr { text-align:center; margin-top:14px; }
+  .qr img { width:170px; height:170px; image-rendering:pixelated; }
+  .qr .cap { font-size:10.5px; color:var(--muted); margin-top:4px; line-height:1.7; }
+  .cta { margin-top:18px; background:#e7f2ed; border:1px solid #cfe4db; border-radius:12px; padding:14px 16px; font-size:12.5px; line-height:1.9; }
+  .cta b { font-size:13.5px; }
+  .hint { font-size:11px; color:var(--muted); margin-top:6px; line-height:1.7; }
+  @page { size: 80mm auto; margin: 4mm; }
+  @media print {
+    body { background:#fff; }
+    header.top, .layout > .card:first-child, .cta { display:none !important; }
+    .layout { display:block; padding:0; margin:0; }
+    .receipt { border:0; padding:0; width:72mm; margin:0 auto; background:#fff; color:#000; border-radius:0; }
+    .receipt .brand .name { font-size:14pt; }
+    .receipt .brand .meta, .kv, .rt td, .tot { font-size:9pt; }
+    .rt th { font-size:8pt; padding-inline-end:4px; }
+    .rt td { padding:3px 0; }
+    .tot .r.g { font-size:12pt; }
+    .qr img { width:36mm; height:36mm; image-rendering:pixelated; }
+    .qr .cap { font-size:7pt; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>إيصال إلكتروني مجاني</h1>
+  <p>اكتب بيانات محلك وأصناف الفاتورة، واطلع إيصال بالمقاس اللي منظومة الإيصال الإلكتروني بتطلبه، مع QR بيوصّل للتحقق. شغال على الموبايل واللابتوب، وبيدعم الطباعة على طابعة إيصالات ٨٠ مم.</p>
+</header>
+
+<div class="layout">
+  <section class="card">
+    <h2>بيانات المحل</h2>
+    <div class="grid2">
+      <div class="row"><label>اسم المحل</label><input id="shopName" value="كافيه النور"></div>
+      <div class="row"><label>رقم تسجيل الممول (RIN)</label><input id="rin" value="200173707" inputmode="numeric"></div>
+      <div class="row"><label>كود الفرع</label><input id="branchCode" value="001"></div>
+      <div class="row"><label>رقم جهاز الكاشير</label><input id="device" value="POS-0001"></div>
+      <div class="row"><label>المحافظة</label><input id="governate" value="الإسكندرية"></div>
+      <div class="row"><label>المدينة / المنطقة</label><input id="city" value="سيدي بشر"></div>
+      <div class="row"><label>الشارع</label><input id="street" value="شارع خالد بن الوليد"></div>
+      <div class="row"><label>رقم المبنى</label><input id="building" value="17"></div>
+      <div class="row"><label>كود النشاط</label><input id="activity" value="5811" inputmode="numeric"></div>
+      <div class="row"><label>رقم الإيصال</label><input id="receiptNo" value="A-1044"></div>
+    </div>
+    <h2 style="margin-top:18px">الأصناف</h2>
+    <table class="items">
+      <thead><tr><th style="width:44%">الصنف</th><th>كمية</th><th>سعر الوحدة</th><th>خصم</th><th></th></tr></thead>
+      <tbody id="itemsBody"></tbody>
+    </table>
+    <div class="actions">
+      <button class="btn ghost" id="addItem" type="button">+ صنف</button>
+      <button class="btn primary" id="printBtn" type="button">اطبع الإيصال</button>
+      <button class="btn ghost" id="jsonBtn" type="button">نزّل ملف JSON</button>
+      <button class="btn link" id="resetBtn" type="button">امسح بيانات المحل</button>
+    </div>
+    <div class="errs" id="errs"></div>
+    <p class="hint">الضريبة ١٤٪ بتتحسب على كل صنف. البيانات بتتحفظ على جهازك بس، مفيش أي حاجة بتتبعت لأي سيرفر من الصفحة دي.</p>
+  </section>
+
+  <section>
+    <div class="receipt" id="receipt">
+      <div class="brand">
+        <div class="name" id="rShop">كافيه النور</div>
+        <div class="meta" id="rMeta"></div>
+      </div>
+      <hr>
+      <div class="kv"><span class="k">رقم الإيصال</span><span id="rNo"></span></div>
+      <div class="kv"><span class="k">التاريخ (UTC)</span><span id="rDate" style="direction:ltr"></span></div>
+      <div class="kv"><span class="k">جهاز الكاشير</span><span id="rDev" style="direction:ltr"></span></div>
+      <hr>
+      <table class="rt"><thead><tr><th>كمية</th><th>الصنف</th><th class="num">السعر</th><th class="num">الإجمالي</th></tr></thead><tbody id="rItems"></tbody></table>
+      <div class="tot">
+        <div class="r"><span>إجمالي المبيعات</span><span id="rSales"></span></div>
+        <div class="r" id="rDiscRow"><span>خصم</span><span id="rDisc"></span></div>
+        <div class="r"><span>الصافي قبل الضريبة</span><span id="rNet"></span></div>
+        <div class="r"><span>ض.ق.م ١٤٪</span><span id="rVat"></span></div>
+        <div class="r g"><span>الإجمالي</span><span id="rTotal"></span></div>
+      </div>
+      <div class="qr"><div id="qrBox"></div><div class="cap">امسح الكود للتحقق من الإيصال<br><span id="qrNote"></span></div></div>
+    </div>
+    <div class="cta">
+      <b>عايز ده جوّا الكاشير؟</b><br>
+      الإيصال هنا بيطلع لوحده. في تطبيق المحل بيطلع مع الفاتورة والتقارير والمخزون، وبيتحفظ في سلسلة على نفس الجهاز.
+    </div>
+  </section>
+</div>
+
+<script>
+/* ===== eta-receipt.mjs ===== */
+/**
+ * eta-receipt.mjs — ETA e-Receipt (Receipt v1.2) for offline POS web apps.
+ * Plain ES module, no dependencies. Runs in the browser and in Node 18+.
+ *
+ * Sources (published by the Egyptian Tax Authority):
+ *  - Receipt v1.2 structure: https://sdk.invoicing.eta.gov.eg/documents/receipt-v1-2/
+ *  - UUID / QR / late-submission rules: https://sdk.invoicing.eta.gov.eg/receiptissuancefaq/
+ *
+ * Scope: builds a schema-conformant receipt document, keeps the previousUUID chain
+ * for an offline POS, validates the core fields locally and produces the QR content.
+ * It does not submit to ETA (submission needs the taxpayer's own RIN, device
+ * registration and API credentials).
+ */
+
+const VAT_RATE = 14;          // Egypt standard VAT, percent
+const RECEIPT_TYPE = 's';     // s = sale receipt, r = return receipt
+const TYPE_VERSION = '1.2';
+const CURRENCY = 'EGP';
+const NATIONAL_ID_THRESHOLD = 150000; // buyer type P needs id/name at/above this (v1.2)
+
+/**
+ * Code tables published by ETA (https://sdk.invoicing.eta.gov.eg/codes/).
+ * Only the values a shop receipt actually uses are bundled here.
+ */
+const PAYMENT_METHODS = {
+  C: 'نقدي', V: 'فيزا', CC: 'نقدي مع متعاقد', VC: 'فيزا مع متعاقد',
+  VO: 'قسائم', PR: 'عرض ترويجي', GC: 'بطاقة هدايا', P: 'نقاط', O: 'أخرى',
+};
+
+const UNIT_TYPES = {
+  EA: 'عدد', KGM: 'كيلوجرام', GRM: 'جرام', LTR: 'لتر', MLT: 'مليلتر',
+  MTR: 'متر', CMT: 'سنتيمتر', MTQ: 'متر مكعب', MTK: 'متر مربع',
+  HUR: 'ساعة', DAY: 'يوم', ANN: 'سنة', IE: 'عدد أفراد',
+  BOX: 'صندوق', CT: 'كرتونة', BO: 'زجاجة', BG: 'كيس', PR: 'زوج',
+};
+
+/** VAT subtypes (T1). V009 = general item sales, the normal case for a shop sale. */
+const VAT_SUBTYPES = {
+  V001: 'تصدير للخارج', V002: 'تصدير مناطق حرة', V003: 'معفاة',
+  V004: 'غير خاضعة للضريبة', V005: 'إعفاءات دبلوماسية', V006: 'إعفاءات دفاع وأمن قومي',
+  V007: 'إعفاءات اتفاقيات', V008: 'إعفاءات خاصة', V009: 'سلع وخدمات عامة', V010: 'نسب أخرى',
+};
+
+const DEFAULT_VAT_SUBTYPE = 'V009';
+
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+
+function money(n) {
+  if (!isNum(n)) throw new TypeError('money() needs a finite number, got ' + n);
+  return Math.round((n + Number.EPSILON) * 100) / 100;
+}
+
+function qty(n) {
+  if (!isNum(n) || n <= 0) throw new TypeError('quantity must be > 0, got ' + n);
+  return Math.round((n + Number.EPSILON) * 100000) / 100000;
+}
+
+/** Stable number text for hashing: no exponents, no trailing zeros. */
+function numText(n) {
+  if (Number.isInteger(n)) return String(n);
+  return String(Number(n.toFixed(5)));
+}
+
+/** Deterministic one-line serialization used for the receipt UUID. */
+function canonicalize(value) {
+  if (value === null) return 'null';
+  if (Array.isArray(value)) return '[' + value.map(canonicalize).join(',') + ']';
+  if (typeof value === 'number') return numText(value);
+  if (typeof value === 'object') {
+    return '{' + Object.keys(value).sort()
+      .filter((k) => value[k] !== undefined)
+      .map((k) => JSON.stringify(k) + ':' + canonicalize(value[k]))
+      .join(',') + '}';
+  }
+  return JSON.stringify(value);
+}
+
+/** UTC timestamp in ETA format: YYYY-MM-DDTHH:mm:ssZ */
+function utcStamp(date = new Date()) {
+  const d = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(d.getTime())) throw new TypeError('invalid date');
+  return d.toISOString().replace(/\.\d{3}Z$/, 'Z');
+}
+
+/** SHA-256 hex of a string, in the browser and in Node. */
+async function sha256Hex(text) {
+  const bytes = new TextEncoder().encode(text);
+  const buf = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * UUID per ETA procedure: empty uuid in the object, serialize and flatten,
+ * SHA-256, 64 hex characters.
+ */
+async function computeUuid(receipt) {
+  const clone = JSON.parse(JSON.stringify(receipt));
+  clone.header.uuid = '';
+  return sha256Hex(canonicalize(clone));
+}
+
+/**
+ * Build a receipt from a shop order.
+ * @param {object} order  {receiptNumber, dateTimeIssued?, paymentMethod?, buyer?, items:[{internalCode,description,itemCode?,itemType?,unitType?,quantity,unitPrice,discount?}]}
+ * @param {object} seller {rin, companyTradeName, branchCode, branchAddress{country,governate,regionCity,street,buildingNumber}, deviceSerialNumber, activityCode, syndicateLicenseNumber?}
+ * @param {object} opts   {previousUUID?, currency?, vatRate?}
+ */
+function buildReceipt(order, seller, opts = {}) {
+  const vatRate = opts.vatRate ?? VAT_RATE;
+  const previousUUID = opts.previousUUID ?? '';
+  if (!order || !Array.isArray(order.items) || order.items.length === 0) {
+    throw new Error('receipt needs at least one item');
+  }
+  if (!order.receiptNumber) throw new Error('receiptNumber is required');
+
+  let totalSales = 0, totalDiscount = 0, netAmount = 0, vatTotal = 0;
+  const itemData = order.items.map((it, i) => {
+    const quantity = qty(it.quantity);
+    const unitPrice = money(it.unitPrice);
+    const totalSale = money(quantity * unitPrice);
+    const discount = money(it.discount ?? 0);
+    const netSale = money(totalSale - discount);
+    if (netSale < 0) throw new Error(`item ${i + 1}: discount is larger than the line total`);
+    const vat = money((netSale * vatRate) / 100);
+    totalSales += totalSale;
+    totalDiscount += discount;
+    netAmount += netSale;
+    vatTotal += vat;
+    const line = {
+      internalCode: it.internalCode ?? String(i + 1),
+      description: it.description ?? '',
+      itemType: it.itemType ?? 'EGS',
+      itemCode: it.itemCode ?? it.internalCode ?? String(i + 1),
+      unitType: it.unitType ?? 'EA',
+      quantity,
+      unitPrice,
+      netSale,
+      totalSale,
+      total: money(netSale + vat),
+    };
+    if (vatRate > 0) line.taxableItems = [{ taxType: 'T1', amount: vat, subType: opts.vatSubType ?? DEFAULT_VAT_SUBTYPE, rate: vatRate }];
+    return line;
+  });
+
+  const receipt = {
+    header: {
+      dateTimeIssued: utcStamp(order.dateTimeIssued ?? new Date()),
+      receiptNumber: String(order.receiptNumber),
+      uuid: '',
+      previousUUID,
+      currency: opts.currency ?? CURRENCY,
+    },
+    documentType: { receiptType: RECEIPT_TYPE, typeVersion: TYPE_VERSION },
+    seller: {
+      rin: String(seller.rin),
+      companyTradeName: seller.companyTradeName,
+      branchCode: String(seller.branchCode),
+      branchAddress: { ...seller.branchAddress },
+      deviceSerialNumber: String(seller.deviceSerialNumber),
+      activityCode: String(seller.activityCode),
+    },
+    buyer: order.buyer ?? { type: 'P' },
+    itemData,
+    totalSales: money(totalSales),
+    netAmount: money(netAmount),
+    totalAmount: money(netAmount + vatTotal),
+    paymentMethod: order.paymentMethod ?? 'C',
+  };
+  if (seller.syndicateLicenseNumber) receipt.seller.syndicateLicenseNumber = String(seller.syndicateLicenseNumber);
+  if (totalDiscount > 0) receipt.totalCommercialDiscount = money(totalDiscount);
+  if (vatRate > 0) receipt.taxTotals = [{ taxType: 'T1', amount: money(vatTotal) }];
+  return receipt;
+}
+
+/** Adds the computed UUID to a receipt (mutates a copy) and returns it. */
+async function sign(receipt) {
+  const out = JSON.parse(JSON.stringify(receipt));
+  out.header.uuid = await computeUuid(out);
+  return out;
+}
+
+/** Local core-field checks, mirroring the ETA core validator list where possible. */
+function validate(receipt, now = new Date()) {
+  const errors = [];
+  const h = receipt?.header, s = receipt?.seller, d = receipt?.documentType;
+  if (!h) return ['header is missing'];
+  if (!d) errors.push('documentType is missing');
+  else {
+    if (d.receiptType !== 's' && d.receiptType !== 'r') errors.push('receiptType must be s or r');
+    if (String(d.typeVersion) !== TYPE_VERSION) errors.push('typeVersion must be 1.2');
+  }
+  if (!h.receiptNumber) errors.push('receiptNumber is required');
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(h.dateTimeIssued ?? '')) errors.push('dateTimeIssued must be UTC YYYY-MM-DDTHH:mm:ssZ');
+  else if (new Date(h.dateTimeIssued) > now) errors.push('dateTimeIssued cannot be in the future');
+  if (!/^[0-9a-f]{64}$/.test(h.uuid ?? '')) errors.push('uuid must be 64 lowercase hex characters');
+  if (h.previousUUID !== '' && !/^[0-9a-f]{64}$/.test(h.previousUUID ?? '')) errors.push('previousUUID must be 64 hex characters or empty');
+  if (h.referenceOldUUID && h.referenceOldUUID === h.uuid) errors.push('referenceOldUUID cannot equal uuid');
+  if (h.currency !== CURRENCY && !h.exchangeRate) errors.push('exchangeRate is required when currency is not EGP');
+  if (h.currency === CURRENCY && h.exchangeRate) errors.push('exchangeRate must not be sent for EGP');
+  if (!s) errors.push('seller is missing');
+  else {
+    for (const f of ['rin', 'companyTradeName', 'branchCode', 'deviceSerialNumber', 'activityCode']) {
+      if (!s[f]) errors.push('seller.' + f + ' is required');
+    }
+    const a = s.branchAddress ?? {};
+    for (const f of ['country', 'governate', 'regionCity', 'street', 'buildingNumber']) {
+      if (!a[f]) errors.push('seller.branchAddress.' + f + ' is required');
+    }
+    if (a.country && a.country !== 'EG') errors.push('branchAddress.country must be EG');
+  }
+  const b = receipt.buyer;
+  if (!b?.type) errors.push('buyer.type is required');
+  else if (!['B', 'P', 'F'].includes(b.type)) errors.push('buyer.type must be B, P or F');
+  if (b && b.type !== 'P' && (!b.id || !b.name)) errors.push('buyer id and name are required when type is not P');
+  if (b && b.type === 'P' && (receipt.totalAmount ?? 0) >= NATIONAL_ID_THRESHOLD && (!b.id || !b.name)) {
+    errors.push('buyer id and name are required for type P at or above ' + NATIONAL_ID_THRESHOLD + ' EGP');
+  }
+  if (!Array.isArray(receipt.itemData) || receipt.itemData.length === 0) errors.push('itemData is required');
+  else receipt.itemData.forEach((it, i) => {
+    for (const f of ['internalCode', 'description', 'itemType', 'itemCode', 'unitType']) if (!it[f]) errors.push(`item ${i + 1}: ${f} is required`);
+    for (const f of ['quantity', 'unitPrice', 'netSale', 'totalSale', 'total']) if (!isNum(it[f])) errors.push(`item ${i + 1}: ${f} must be a number`);
+    if (!['GS1', 'EGS'].includes(it.itemType)) errors.push(`item ${i + 1}: itemType must be GS1 or EGS`);
+    if (it.unitType && !UNIT_TYPES[it.unitType]) errors.push(`item ${i + 1}: unitType ${it.unitType} is not in the ETA unit table`);
+    const seen = new Set();
+    for (const t of it.taxableItems ?? []) {
+      if (seen.has(t.taxType)) errors.push(`item ${i + 1}: taxType ${t.taxType} is repeated`);
+      seen.add(t.taxType);
+      if (!t.subType) errors.push(`item ${i + 1}: tax subType is required`);
+      else if (t.taxType === 'T1' && !VAT_SUBTYPES[t.subType]) errors.push(`item ${i + 1}: tax subType ${t.subType} is not in the ETA table`);
+      else if (t.taxType === 'T1' && (t.subType === 'V001' || t.subType === 'V002')) errors.push(`item ${i + 1}: subType ${t.subType} is an export subtype, not for a local sale`);
+    }
+  });
+  for (const f of ['totalSales', 'netAmount', 'totalAmount']) if (!isNum(receipt[f])) errors.push(f + ' must be a number');
+  if (!receipt.paymentMethod) errors.push('paymentMethod is required');
+  else if (!PAYMENT_METHODS[receipt.paymentMethod]) errors.push(`paymentMethod ${receipt.paymentMethod} is not in the ETA payment table`);
+  const sumNet = (receipt.itemData ?? []).reduce((a, it) => a + (it.netSale ?? 0), 0);
+  if (Math.abs(money(sumNet) - (receipt.netAmount ?? 0)) > 0.01) errors.push('netAmount does not match the item lines');
+  return errors;
+}
+
+/** QR content per the ETA template: URL#Total:{total},IssuerRIN:{rin} */
+function qrContent(receipt, portalUrl = 'https://invoicing.eta.gov.eg') {
+  const stamp = String(receipt.header.dateTimeIssued).replace(/:\d{2}Z$/, 'Z');
+  const total = Number(receipt.totalAmount).toFixed(3);
+  return `${portalUrl}/receipts/search/${receipt.header.uuid}/share/${stamp}#Total:${total},IssuerRIN:${receipt.seller.rin}`;
+}
+
+/**
+ * Offline chain store. Pass anything with getItem/setItem (localStorage) or a Map-like
+ * object with get/set. Keeps the last UUID issued by this device.
+ */
+class ReceiptChain {
+  constructor(store, key = 'eta.lastUuid') {
+    this.store = store;
+    this.key = key;
+  }
+  _read() {
+    if (typeof this.store.getItem === 'function') return this.store.getItem(this.key) || '';
+    return this.store.get?.(this.key) || '';
+  }
+  _write(v) {
+    if (typeof this.store.setItem === 'function') this.store.setItem(this.key, v);
+    else this.store.set?.(this.key, v);
+  }
+  get previousUUID() { return this._read(); }
+  /** Builds + signs a receipt that links to the previous one, then advances the chain. */
+  async issue(order, seller, opts = {}) {
+    const receipt = buildReceipt(order, seller, { ...opts, previousUUID: this._read() });
+    const signed = await sign(receipt);
+    const errors = validate(signed);
+    if (errors.length) {
+      const e = new Error('receipt failed local validation');
+      e.errors = errors;
+      throw e;
+    }
+    this._write(signed.header.uuid);
+    return signed;
+  }
+  /** Corrects a rejected receipt: new uuid, same previousUUID, old uuid in referenceOldUUID. */
+  async correct(rejected, order, seller, opts = {}) {
+    const fixed = buildReceipt(order, seller, { ...opts, previousUUID: rejected.header.previousUUID });
+    fixed.header.referenceOldUUID = rejected.header.uuid;
+    return sign(fixed);
+  }
+}
+
+/** Submission body for the ETA receipts API. */
+function submission(receipts) {
+  return { documents: receipts.map((r) => JSON.parse(JSON.stringify(r))) };
+}
+
+/* ===== qr.mjs ===== */
+/**
+ * qr.mjs — minimal QR Code encoder (byte mode, error correction level M), versions 1-10.
+ * No dependencies. Used so receipts can print a QR fully offline.
+ * Verified by decoding the rendered output with OpenCV (see test-qr.py).
+ */
+
+// [ecCodewordsPerBlock, [[blockCount, dataCodewordsPerBlock], ...]]
+const EC_M = {
+  1: [10, [[1, 16]]],
+  2: [16, [[1, 28]]],
+  3: [26, [[1, 44]]],
+  4: [18, [[2, 32]]],
+  5: [24, [[2, 43]]],
+  6: [16, [[4, 27]]],
+  7: [18, [[4, 31]]],
+  8: [22, [[2, 38], [2, 39]]],
+  9: [22, [[3, 36], [2, 37]]],
+  10: [26, [[4, 43], [1, 44]]],
+};
+
+const ALIGN = {
+  1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30],
+  6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50],
+};
+
+const EC_BITS = { L: 1, M: 0, Q: 3, H: 2 };
+
+/* ---------- bit buffer ---------- */
+class Bits {
+  constructor() { this.bits = []; }
+  put(value, length) {
+    for (let i = length - 1; i >= 0; i--) this.bits.push((value >>> i) & 1);
+  }
+  get length() { return this.bits.length; }
+  toBytes() {
+    const out = [];
+    for (let i = 0; i < this.bits.length; i += 8) {
+      let b = 0;
+      for (let j = 0; j < 8; j++) b = (b << 1) | (this.bits[i + j] ?? 0);
+      out.push(b);
+    }
+    return out;
+  }
+}
+
+/* ---------- Reed-Solomon over GF(256) ---------- */
+const EXP = new Uint8Array(512);
+const LOG = new Uint8Array(256);
+(() => {
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    EXP[i] = x;
+    LOG[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+})();
+
+const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]]);
+
+function rsGenerator(degree) {
+  let poly = [1];
+  for (let i = 0; i < degree; i++) {
+    const next = new Array(poly.length + 1).fill(0);
+    for (let j = 0; j < poly.length; j++) {
+      next[j] ^= poly[j];
+      next[j + 1] ^= gfMul(poly[j], EXP[i]);
+    }
+    poly = next;
+  }
+  return poly;
+}
+
+function rsRemainder(data, degree) {
+  const gen = rsGenerator(degree);
+  const rem = new Array(degree).fill(0);
+  for (const byte of data) {
+    const factor = byte ^ rem[0];
+    rem.shift();
+    rem.push(0);
+    for (let i = 0; i < degree; i++) rem[i] ^= gfMul(gen[i + 1], factor);
+  }
+  return rem;
+}
+
+/* ---------- matrix helpers ---------- */
+const makeMatrix = (size) => Array.from({ length: size }, () => new Array(size).fill(null));
+
+function placeFinder(m, reserved, row, col) {
+  for (let r = -1; r <= 7; r++) {
+    for (let c = -1; c <= 7; c++) {
+      const rr = row + r, cc = col + c;
+      if (rr < 0 || rr >= m.length || cc < 0 || cc >= m.length) continue;
+      const inRing = (r >= 0 && r <= 6 && (c === 0 || c === 6)) || (c >= 0 && c <= 6 && (r === 0 || r === 6));
+      const inCore = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+      m[rr][cc] = inRing || inCore ? 1 : 0;
+      reserved[rr][cc] = true;
+    }
+  }
+}
+
+function placeAlignment(m, reserved, version) {
+  const pos = ALIGN[version];
+  for (const r of pos) {
+    for (const c of pos) {
+      if (reserved[r][c]) continue;
+      for (let dr = -2; dr <= 2; dr++) {
+        for (let dc = -2; dc <= 2; dc++) {
+          const ring = Math.max(Math.abs(dr), Math.abs(dc));
+          m[r + dr][c + dc] = ring === 1 ? 0 : 1;
+          reserved[r + dr][c + dc] = true;
+        }
+      }
+    }
+  }
+}
+
+function placeTiming(m, reserved) {
+  for (let i = 8; i < m.length - 8; i++) {
+    if (!reserved[6][i]) { m[6][i] = i % 2 === 0 ? 1 : 0; reserved[6][i] = true; }
+    if (!reserved[i][6]) { m[i][6] = i % 2 === 0 ? 1 : 0; reserved[i][6] = true; }
+  }
+}
+
+function reserveFormat(m, reserved) {
+  const size = m.length;
+  for (let i = 0; i < 9; i++) {
+    if (!reserved[8][i]) reserved[8][i] = true;
+    if (!reserved[i][8]) reserved[i][8] = true;
+  }
+  for (let i = 0; i < 8; i++) {
+    reserved[8][size - 1 - i] = true;
+    reserved[size - 1 - i][8] = true;
+  }
+  reserved[size - 8][8] = true;
+}
+
+function placeFormat(m, ecLevel, mask) {
+  const size = m.length;
+  const data = (EC_BITS[ecLevel] << 3) | mask;
+  let rem = data;
+  for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+  const bits = ((data << 10) | rem) ^ 0x5412;
+  const bit = (i) => (bits >>> i) & 1;
+  // first copy (the one decoders read): bits 0-5 up column 8 (rows 0-5), bit 6 at (7,8),
+  // bit 7 at (8,8), bit 8 at (8,7), bits 9-14 along row 8 (cols 5..0).
+  for (let i = 0; i <= 5; i++) m[i][8] = bit(i);
+  m[7][8] = bit(6);
+  m[8][8] = bit(7);
+  m[8][7] = bit(8);
+  for (let i = 9; i < 15; i++) m[8][14 - i] = bit(i);
+  // second copy: bits 0-6 up column 8 (rows size-1..size-7), bits 7-14 along row 8
+  // (cols size-8..size-1), dark module at (size-8, 8). No cell is left unwritten.
+  for (let i = 0; i < 7; i++) m[size - 1 - i][8] = bit(i);
+  for (let i = 7; i < 15; i++) m[8][size - 15 + i] = bit(i);
+  m[size - 8][8] = 1; // dark module
+}
+
+function placeVersion(m, reserved, version) {
+  if (version < 7) return;
+  const size = m.length;
+  let rem = version;
+  for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+  const bits = (version << 12) | rem;
+  for (let i = 0; i < 18; i++) {
+    const bit = (bits >>> i) & 1;
+    const a = Math.floor(i / 3), b = i % 3;
+    m[size - 11 + b][a] = bit;
+    m[a][size - 11 + b] = bit;
+    reserved[size - 11 + b][a] = true;
+    reserved[a][size - 11 + b] = true;
+  }
+}
+
+function placeData(m, reserved, codewords) {
+  const size = m.length;
+  let bitIndex = 0;
+  let upward = true;
+  for (let col = size - 1; col > 0; col -= 2) {
+    if (col === 6) col--;
+    for (let i = 0; i < size; i++) {
+      const row = upward ? size - 1 - i : i;
+      for (let k = 0; k < 2; k++) {
+        const c = col - k;
+        if (reserved[row][c]) continue;
+        const byte = codewords[bitIndex >> 3];
+        const bit = byte === undefined ? 0 : (byte >>> (7 - (bitIndex & 7))) & 1;
+        m[row][c] = bit;
+        bitIndex++;
+      }
+    }
+    upward = !upward;
+  }
+}
+
+const MASKS = [
+  (r, c) => (r + c) % 2 === 0,
+  (r) => r % 2 === 0,
+  (r, c) => c % 3 === 0,
+  (r, c) => (r + c) % 3 === 0,
+  (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+  (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+  (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+  (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0,
+];
+
+function applyMask(m, reserved, mask) {
+  const out = m.map((row) => row.slice());
+  const f = MASKS[mask];
+  for (let r = 0; r < m.length; r++) {
+    for (let c = 0; c < m.length; c++) {
+      if (!reserved[r][c] && f(r, c)) out[r][c] ^= 1;
+    }
+  }
+  return out;
+}
+
+function penalty(m) {
+  const size = m.length;
+  let score = 0;
+  const lines = [];
+  for (let i = 0; i < size; i++) {
+    lines.push(m[i].slice());
+    lines.push(m.map((row) => row[i]));
+  }
+  for (const line of lines) {
+    let run = 1;
+    for (let i = 1; i <= size; i++) {
+      if (i < size && line[i] === line[i - 1]) run++;
+      else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+    }
+    const s = line.join('');
+    for (const pat of ['10111010000', '00001011101']) {
+      let idx = s.indexOf(pat);
+      while (idx !== -1) { score += 40; idx = s.indexOf(pat, idx + 1); }
+    }
+  }
+  for (let r = 0; r < size - 1; r++) {
+    for (let c = 0; c < size - 1; c++) {
+      const v = m[r][c];
+      if (v === m[r][c + 1] && v === m[r + 1][c] && v === m[r + 1][c + 1]) score += 3;
+    }
+  }
+  let dark = 0;
+  for (const row of m) for (const v of row) dark += v;
+  const ratio = (dark * 100) / (size * size);
+  score += Math.floor(Math.abs(ratio - 50) / 5) * 10;
+  return score;
+}
+
+function dataCodewordCount(version) {
+  return EC_M[version][1].reduce((a, [n, d]) => a + n * d, 0);
+}
+
+function buildCodewords(bytes, version) {
+  const [ecLen, groups] = EC_M[version];
+  const capacity = dataCodewordCount(version);
+  const bits = new Bits();
+  bits.put(0b0100, 4);                         // byte mode
+  bits.put(bytes.length, version < 10 ? 8 : 16); // character count
+  for (const b of bytes) bits.put(b, 8);
+  const capacityBits = capacity * 8;
+  if (bits.length > capacityBits) throw new Error('data too long for version ' + version);
+  bits.put(0, Math.min(4, capacityBits - bits.length)); // terminator
+  while (bits.length % 8 !== 0) bits.put(0, 1);
+  const data = bits.toBytes();
+  const pads = [0xec, 0x11];
+  for (let i = 0; data.length < capacity; i++) data.push(pads[i % 2]);
+
+  // split into blocks
+  const blocks = [];
+  let offset = 0;
+  for (const [count, len] of groups) {
+    for (let i = 0; i < count; i++) {
+      const chunk = data.slice(offset, offset + len);
+      offset += len;
+      blocks.push({ data: chunk, ec: rsRemainder(chunk, ecLen) });
+    }
+  }
+  // interleave
+  const out = [];
+  const maxData = Math.max(...blocks.map((b) => b.data.length));
+  for (let i = 0; i < maxData; i++) for (const b of blocks) if (i < b.data.length) out.push(b.data[i]);
+  for (let i = 0; i < ecLen; i++) for (const b of blocks) out.push(b.ec[i]);
+  return out;
+}
+
+/** Encodes text into a QR matrix. Returns {version, mask, size, modules}. */
+function encodeQR(text, { ecLevel = 'M', minVersion = 1, maxVersion = 10 } = {}) {
+  if (ecLevel !== 'M') throw new Error('only EC level M is implemented');
+  const bytes = new TextEncoder().encode(text);
+  let version = minVersion;
+  while (version <= maxVersion) {
+    const capacityBits = dataCodewordCount(version) * 8;
+    const needed = 4 + (version < 10 ? 8 : 16) + bytes.length * 8;
+    if (needed <= capacityBits) break;
+    version++;
+  }
+  if (version > maxVersion) throw new Error('data too long for versions 1-' + maxVersion);
+
+  const codewords = buildCodewords(bytes, version);
+  const size = version * 4 + 17;
+  const base = makeMatrix(size);
+  const reserved = makeMatrix(size).map((row) => row.map(() => false));
+
+  placeFinder(base, reserved, 0, 0);
+  placeFinder(base, reserved, 0, size - 7);
+  placeFinder(base, reserved, size - 7, 0);
+  placeAlignment(base, reserved, version);
+  placeTiming(base, reserved);
+  reserveFormat(base, reserved);
+  placeVersion(base, reserved, version);
+  placeData(base, reserved, codewords);
+
+  let best = null;
+  for (let mask = 0; mask < 8; mask++) {
+    const candidate = applyMask(base, reserved, mask);
+    placeFormat(candidate, ecLevel, mask);
+    const score = penalty(candidate);
+    if (!best || score < best.score) best = { score, mask, modules: candidate };
+  }
+  return { version, mask: best.mask, size, modules: best.modules };
+}
+
+/** SVG string for the matrix (for printing). */
+function toSVG(qr, { scale = 4, margin = 4, dark = '#000', light = '#fff' } = {}) {
+  const dim = (qr.size + margin * 2) * scale;
+  let path = '';
+  for (let r = 0; r < qr.size; r++) {
+    for (let c = 0; c < qr.size; c++) {
+      if (qr.modules[r][c]) path += `M${(c + margin) * scale} ${(r + margin) * scale}h${scale}v${scale}h-${scale}z`;
+    }
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${dim}" height="${dim}" viewBox="0 0 ${dim} ${dim}" shape-rendering="crispEdges"><rect width="${dim}" height="${dim}" fill="${light}"/><path d="${path}" fill="${dark}"/></svg>`;
+}
+
+/**
+ * PNG data URL at an exact integer module size, so the code stays crisp on screen
+ * and on paper (no fractional module widths from CSS scaling).
+ */
+function toDataURL(qr, { scale = 6, margin = 4 } = {}) {
+  const dim = (qr.size + margin * 2) * scale;
+  const canvas = document.createElement('canvas');
+  canvas.width = dim;
+  canvas.height = dim;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, dim, dim);
+  ctx.fillStyle = '#000';
+  for (let r = 0; r < qr.size; r++) {
+    for (let c = 0; c < qr.size; c++) {
+      if (qr.modules[r][c]) ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
+    }
+  }
+  return canvas.toDataURL('image/png');
+}
+
+/** Plain text rows of 0/1, handy for tests and printing to a thermal printer. */
+function toRows(qr) {
+  return qr.modules.map((row) => row.join(''));
+}
+
+/* ===== page (scoped so its names can't collide with the modules) ===== */
+(() => {
+
+
+
+
+const $ = (id) => document.getElementById(id);
+const fields = ['shopName','rin','branchCode','device','governate','city','street','building','activity','receiptNo'];
+const money = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+let items = [
+  { description: 'قهوة تركي', quantity: 2, unitPrice: 45, discount: 0 },
+  { description: 'تشيز كيك', quantity: 1, unitPrice: 95, discount: 0 },
+];
+
+function savedShop() {
+  try { return JSON.parse(localStorage.getItem('eta.shop') || '{}'); } catch { return {}; }
+}
+function persist() {
+  const shop = {};
+  for (const f of fields) shop[f] = $(f).value;
+  localStorage.setItem('eta.shop', JSON.stringify(shop));
+}
+const shop = savedShop();
+for (const f of fields) if (shop[f]) $(f).value = shop[f];
+for (const f of fields) $(f).addEventListener('input', () => { persist(); render(); });
+
+function renderItems() {
+  const body = $('itemsBody');
+  body.innerHTML = '';
+  items.forEach((it, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input value="${it.description}" data-i="${i}" data-k="description"></td>
+      <td class="n"><input value="${it.quantity}" data-i="${i}" data-k="quantity" inputmode="decimal"></td>
+      <td class="n"><input value="${it.unitPrice}" data-i="${i}" data-k="unitPrice" inputmode="decimal"></td>
+      <td class="n"><input value="${it.discount}" data-i="${i}" data-k="discount" inputmode="decimal"></td>
+      <td><button class="btn link" data-del="${i}" type="button">حذف</button></td>`;
+    body.appendChild(tr);
+  });
+  body.querySelectorAll('input').forEach((inp) => {
+    inp.addEventListener('input', () => {
+      const i = +inp.dataset.i, k = inp.dataset.k;
+      items[i][k] = k === 'description' ? inp.value : Number(inp.value || 0);
+      render();
+    });
+  });
+  body.querySelectorAll('button[data-del]').forEach((b) => {
+    b.addEventListener('click', () => { items.splice(+b.dataset.del, 1); renderItems(); render(); });
+  });
+}
+
+let current = null;
+
+async function render() {
+  const seller = {
+    rin: $('rin').value.trim(),
+    companyTradeName: $('shopName').value.trim(),
+    branchCode: $('branchCode').value.trim(),
+    branchAddress: {
+      country: 'EG', governate: $('governate').value.trim(), regionCity: $('city').value.trim(),
+      street: $('street').value.trim(), buildingNumber: $('building').value.trim(),
+    },
+    deviceSerialNumber: $('device').value.trim(),
+    activityCode: $('activity').value.trim(),
+  };
+  const order = {
+    receiptNumber: $('receiptNo').value.trim() || 'A-1',
+    items: items.filter((it) => it.description.trim()).map((it, i) => ({
+      internalCode: 'ITEM-' + (i + 1), description: it.description, quantity: it.quantity, unitPrice: it.unitPrice, discount: it.discount,
+    })),
+  };
+  let receipt;
+  try {
+    receipt = await sign(buildReceipt(order, seller));
+  } catch (e) {
+    showErrors([e.message]);
+    return;
+  }
+  const errors = validate(receipt, new Date());
+  showErrors(errors);
+  current = errors.length ? null : receipt;
+
+  $('rShop').textContent = seller.companyTradeName || 'اسم المحل';
+  $('rMeta').innerHTML = `${seller.branchAddress.regionCity || ''} · ${seller.branchAddress.street || ''}<br>RIN ${seller.rin || '—'} · فرع ${seller.branchCode || '—'}`;
+  $('rNo').textContent = receipt.header.receiptNumber;
+  $('rDate').textContent = receipt.header.dateTimeIssued;
+  $('rDev').textContent = seller.deviceSerialNumber;
+  $('rItems').innerHTML = receipt.itemData.map((it) => `
+    <tr><td class="q">${it.quantity}</td><td>${it.description}</td>
+    <td class="num">${money(it.unitPrice)}</td><td class="num">${money(it.total)}</td></tr>`).join('');
+  $('rSales').textContent = money(receipt.totalSales);
+  $('rDiscRow').style.display = receipt.totalCommercialDiscount ? 'flex' : 'none';
+  $('rDisc').textContent = '-' + money(receipt.totalCommercialDiscount || 0);
+  $('rNet').textContent = money(receipt.netAmount);
+  $('rVat').textContent = money(receipt.taxTotals?.[0]?.amount ?? 0);
+  $('rTotal').textContent = money(receipt.totalAmount) + ' ج.م';
+  const content = qrContent(receipt);
+  $('qrBox').innerHTML = `<img alt="QR الإيصال" src="${toDataURL(encodeQR(content), { scale: 6, margin: 4 })}">`;
+  $('qrNote').textContent = `Total ${Number(receipt.totalAmount).toFixed(3)} · RIN ${receipt.seller.rin}`;
+}
+
+function showErrors(list) {
+  const box = $('errs');
+  if (!list.length) { box.classList.remove('show'); box.innerHTML = ''; return; }
+  box.classList.add('show');
+  box.innerHTML = '<b>محتاج تصحح:</b><ul>' + list.map((e) => `<li>${e}</li>`).join('') + '</ul>';
+}
+
+$('addItem').addEventListener('click', () => { items.push({ description: '', quantity: 1, unitPrice: 0, discount: 0 }); renderItems(); });
+$('printBtn').addEventListener('click', () => window.print());
+$('jsonBtn').addEventListener('click', () => {
+  if (!current) return;
+  const blob = new Blob([JSON.stringify({ documents: [current] }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `receipt-${current.header.receiptNumber}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$('resetBtn').addEventListener('click', () => {
+  localStorage.removeItem('eta.shop');
+  location.reload();
+});
+
+renderItems();
+render();
+
+})();
+</script>
+</body>
+</html>
