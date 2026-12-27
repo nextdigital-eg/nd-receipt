@@ -140,6 +140,16 @@
       الإيصال هنا بيطلع لوحده. في تطبيق المحل بيطلع مع الفاتورة والتقارير والمخزون، وبيتحفظ في سلسلة على نفس الجهاز.
     </div>
   </section>
+
+  <section class="card" id="archiveCard">
+    <h2 style="margin:0 0 6px;font-size:15px">آخر الإيصالات على الجهاز ده</h2>
+    <p class="hint" style="margin:0 0 10px;font-size:12.5px;color:#6b6459">بيتحفظ آخر 50 إيصال في المتصفح بس، مفيش أي حاجة بتتبعت لأي مكان.</p>
+    <div id="archList" style="font-size:12.5px"></div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button type="button" id="archCsv" class="btn ghost" style="border:1px solid #d9d2c5;background:#f7f4ec;border-radius:10px;padding:10px 14px;font:inherit;font-size:13px;cursor:pointer">تصدير CSV</button>
+      <button type="button" id="archClear" class="btn ghost" style="border:1px solid #d9d2c5;background:#f7f4ec;border-radius:10px;padding:10px 14px;font:inherit;font-size:13px;cursor:pointer">مسح الأرشيف</button>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -938,7 +948,64 @@ function showErrors(list) {
 
 $('sampleBtn').addEventListener('click', () => { items = SAMPLE.map((x) => ({ ...x })); renderItems(); render(); });
 $('addItem').addEventListener('click', () => { items.push({ description: '', quantity: 1, unitPrice: 0, discount: 0, unit: 'EA', tax: '14' }); renderItems(); });
-$('printBtn').addEventListener('click', () => window.print());
+$('printBtn').addEventListener('click', () => { archivePush(); window.print(); });
+
+/* ===== أرشيف محلي: آخر ٥٠ إيصال + تصدير CSV ===== */
+const ARCH_KEY = 'eta.archive';
+function archRead() {
+  try { const a = JSON.parse(localStorage.getItem(ARCH_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; }
+}
+function archWrite(list) {
+  try { localStorage.setItem(ARCH_KEY, JSON.stringify(list.slice(0, 50))); } catch {}
+}
+function archivePush() {
+  if (!current) return;
+  const list = archRead();
+  const n = current.header.receiptNumber;
+  if (list.some((x) => x.n === n)) return;
+  list.unshift({
+    n,
+    t: new Date().toISOString(),
+    total: Number(current.totalAmount || 0),
+    vat: Number((current.taxTotals && current.taxTotals[0] && current.taxTotals[0].amount) || 0),
+    items: (current.itemData || []).length,
+    uuid: (current.header && current.header.uuid) || ''
+  });
+  archWrite(list);
+  renderArchive();
+}
+function fmtDate(iso) {
+  const d = new Date(iso);
+  const p = (x) => String(x).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function renderArchive() {
+  const box = document.getElementById('archList');
+  if (!box) return;
+  const list = archRead();
+  if (!list.length) { box.innerHTML = '<span style="color:#6b6459">لسه مفيش إيصالات محفوظة.</span>'; return; }
+  box.innerHTML = '<table style="width:100%;border-collapse:collapse"><thead><tr style="text-align:right;color:#6b6459"><th style="padding:6px 4px;font-weight:400">رقم الإيصال</th><th style="padding:6px 4px;font-weight:400">التاريخ</th><th style="padding:6px 4px;font-weight:400">الإجمالي</th></tr></thead><tbody>'
+    + list.map((x) => `<tr style="border-top:1px solid #ece5d8"><td style="padding:6px 4px;font-family:monospace;direction:ltr;text-align:right">${x.n}</td><td style="padding:6px 4px">${fmtDate(x.t)}</td><td style="padding:6px 4px">${money(x.total)} ج.م</td></tr>`).join('')
+    + '</tbody></table>';
+}
+function csvEscape(v) { const s2 = String(v ?? ''); return /[",\n]/.test(s2) ? '"' + s2.replace(/"/g, '""') + '"' : s2; }
+document.addEventListener('click', (e) => {
+  if (e.target.id === 'archCsv') {
+    const rows = [['receiptNumber', 'issuedAt', 'total', 'vat', 'items', 'uuid']]
+      .concat(archRead().map((x) => [x.n, x.t, x.total.toFixed(2), x.vat.toFixed(2), x.items, x.uuid]));
+    const csv = '\ufeff' + rows.map((r) => r.map(csvEscape).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'receipts.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+  if (e.target.id === 'archClear') {
+    if (!confirm('تمسح كل الإيصالات المحفوظة على الجهاز؟')) return;
+    archWrite([]);
+    renderArchive();
+  }
+});
 $('jsonBtn').addEventListener('click', () => {
   if (!current) return;
   const blob = new Blob([JSON.stringify({ documents: [current] }, null, 2)], { type: 'application/json' });
@@ -964,6 +1031,7 @@ $('resetBtn').addEventListener('click', () => {
 
 renderItems();
 render();
+renderArchive();
 
 })();
 </script>
