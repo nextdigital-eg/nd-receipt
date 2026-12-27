@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إيصال إلكتروني مجاني — اطبع إيصال متوافق مع منظومة الضرائب</title>
+<title>إيصال إلكتروني مجاني — فيه QR وأكواد ETA الرسمية</title>
 <style>
   :root { --ink:#1c1a17; --muted:#6b6459; --line:#d9d2c5; --paper:#fffdf8; --bg:#efe9dd; --accent:#0f6b52; --warn:#8a3b2e; }
   * { box-sizing:border-box; }
@@ -25,6 +25,9 @@
   table.items th { font-size:11px; color:var(--muted); font-weight:600; text-align:right; padding:0 0 6px; }
   table.items td { padding:4px 0; }
   table.items input { padding:7px 8px; font-size:12.5px; }
+  table.items select { padding:7px 4px; font-size:12px; min-width:70px; background:#fffdf8; }
+  table.items td.u select { min-width:66px; }
+  table.items td.t select { min-width:74px; }
   table.items td.n input { text-align:left; direction:ltr; }
   .btn { border:0; border-radius:10px; padding:11px 16px; font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
   .btn.primary { background:var(--accent); color:#fff; }
@@ -95,17 +98,20 @@
     </div>
     <h2 style="margin-top:18px">الأصناف</h2>
     <table class="items">
-      <thead><tr><th style="width:44%">الصنف</th><th>كمية</th><th>سعر الوحدة</th><th>خصم</th><th></th></tr></thead>
+      <colgroup><col style="width:34%"><col style="width:12%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:9%"></colgroup>
+      <thead><tr><th style="width:36%">الصنف</th><th>كمية</th><th>وحدة</th><th>سعر الوحدة</th><th>ضريبة</th><th>خصم</th><th></th></tr></thead>
       <tbody id="itemsBody"></tbody>
     </table>
     <div class="actions">
       <button class="btn ghost" id="addItem" type="button">+ صنف</button>
+      <button class="btn ghost" id="sampleBtn" type="button">املأ بمثال</button>
       <button class="btn primary" id="printBtn" type="button">اطبع الإيصال</button>
       <button class="btn ghost" id="jsonBtn" type="button">نزّل ملف JSON</button>
+      <button class="btn ghost" id="copyBtn" type="button">احفظ نسخة من الإيصال</button>
       <button class="btn link" id="resetBtn" type="button">امسح بيانات المحل</button>
     </div>
     <div class="errs" id="errs"></div>
-    <p class="hint">الضريبة ١٤٪ بتتحسب على كل صنف. البيانات بتتحفظ على جهازك بس، مفيش أي حاجة بتتبعت لأي سيرفر من الصفحة دي.</p>
+    <p class="hint">الضريبة بتتحسب لكل صنف لوحده (١٤٪ أو ٥٪ أو معفاة). وللـPDF: اضغط «اطبع» واختار «حفظ كـPDF» من نافذة الطباعة. البيانات بتتحفظ على جهازك بس، مفيش أي حاجة بتتبعت لأي سيرفر من الصفحة دي.</p>
   </section>
 
   <section>
@@ -119,13 +125,13 @@
       <div class="kv"><span class="k">التاريخ (UTC)</span><span id="rDate" style="direction:ltr"></span></div>
       <div class="kv"><span class="k">جهاز الكاشير</span><span id="rDev" style="direction:ltr"></span></div>
       <hr>
-      <table class="rt"><thead><tr><th>كمية</th><th>الصنف</th><th class="num">السعر</th><th class="num">الإجمالي</th></tr></thead><tbody id="rItems"></tbody></table>
+      <table class="rt"><thead><tr><th>كمية</th><th>الصنف</th><th class="num">السعر قبل الضريبة</th><th class="num">الضريبة</th><th class="num">الإجمالي مع الضريبة</th></tr></thead><tbody id="rItems"></tbody></table>
       <div class="tot">
-        <div class="r"><span>إجمالي المبيعات</span><span id="rSales"></span></div>
+        <div class="r"><span>إجمالي المبيعات قبل الضريبة</span><span id="rSales"></span></div>
         <div class="r" id="rDiscRow"><span>خصم</span><span id="rDisc"></span></div>
-        <div class="r"><span>الصافي قبل الضريبة</span><span id="rNet"></span></div>
-        <div class="r"><span>ض.ق.م ١٤٪</span><span id="rVat"></span></div>
-        <div class="r g"><span>الإجمالي</span><span id="rTotal"></span></div>
+        <div class="r" id="rNetRow"><span>الصافي بعد الخصم</span><span id="rNet"></span></div>
+        <div class="r"><span>الضريبة (ض.ق.م)</span><span id="rVat"></span></div>
+        <div class="r g"><span>الإجمالي المطلوب</span><span id="rTotal"></span></div>
       </div>
       <div class="qr"><div id="qrBox"></div><div class="cap">امسح الكود للتحقق من الإيصال<br><span id="qrNote"></span></div></div>
     </div>
@@ -261,7 +267,8 @@ function buildReceipt(order, seller, opts = {}) {
     const discount = money(it.discount ?? 0);
     const netSale = money(totalSale - discount);
     if (netSale < 0) throw new Error(`item ${i + 1}: discount is larger than the line total`);
-    const vat = money((netSale * vatRate) / 100);
+    const lineRate = it.exempt ? 0 : (it.vatRate ?? vatRate);
+    const vat = money((netSale * lineRate) / 100);
     totalSales += totalSale;
     totalDiscount += discount;
     netAmount += netSale;
@@ -278,7 +285,14 @@ function buildReceipt(order, seller, opts = {}) {
       totalSale,
       total: money(netSale + vat),
     };
-    if (vatRate > 0) line.taxableItems = [{ taxType: 'T1', amount: vat, subType: opts.vatSubType ?? DEFAULT_VAT_SUBTYPE, rate: vatRate }];
+    if (lineRate > 0) {
+      line.taxableItems = [{
+        taxType: 'T1',
+        amount: vat,
+        subType: it.subType ?? opts.vatSubType ?? DEFAULT_VAT_SUBTYPE,
+        rate: lineRate,
+      }];
+    }
     return line;
   });
 
@@ -308,7 +322,7 @@ function buildReceipt(order, seller, opts = {}) {
   };
   if (seller.syndicateLicenseNumber) receipt.seller.syndicateLicenseNumber = String(seller.syndicateLicenseNumber);
   if (totalDiscount > 0) receipt.totalCommercialDiscount = money(totalDiscount);
-  if (vatRate > 0) receipt.taxTotals = [{ taxType: 'T1', amount: money(vatTotal) }];
+  if (vatTotal > 0) receipt.taxTotals = [{ taxType: 'T1', amount: money(vatTotal) }];
   return receipt;
 }
 
@@ -803,10 +817,13 @@ const $ = (id) => document.getElementById(id);
 const fields = ['shopName','rin','branchCode','device','governate','city','street','building','activity','receiptNo'];
 const money = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-let items = [
-  { description: 'قهوة تركي', quantity: 2, unitPrice: 45, discount: 0 },
-  { description: 'تشيز كيك', quantity: 1, unitPrice: 95, discount: 0 },
+const SAMPLE = [
+  { description: 'قهوة تركي', quantity: 2, unitPrice: 45, discount: 0, unit: 'EA', tax: '14' },
+  { description: 'تشيز كيك', quantity: 1, unitPrice: 95, discount: 0, unit: 'EA', tax: '14' },
 ];
+let items = [{ description: '', quantity: 1, unitPrice: 0, discount: 0, unit: 'EA', tax: '14' }];
+const UNITS = { EA: 'عدد', KGM: 'كجم', GRM: 'جم', LTR: 'لتر', HUR: 'ساعة' };
+const TAXES = { '14': '14%', '5': '5%', '0': 'معفاة' };
 
 function savedShop() {
   try { return JSON.parse(localStorage.getItem('eta.shop') || '{}'); } catch { return {}; }
@@ -828,15 +845,21 @@ function renderItems() {
     tr.innerHTML = `
       <td><input value="${it.description}" data-i="${i}" data-k="description"></td>
       <td class="n"><input value="${it.quantity}" data-i="${i}" data-k="quantity" inputmode="decimal"></td>
+      <td class="u"><select data-i="${i}" data-k="unit">
+        ${Object.entries(UNITS).map(([c, n]) => `<option value="${c}"${it.unit === c ? ' selected' : ''}>${n}</option>`).join('')}
+      </select></td>
       <td class="n"><input value="${it.unitPrice}" data-i="${i}" data-k="unitPrice" inputmode="decimal"></td>
+      <td class="t"><select data-i="${i}" data-k="tax">
+        ${Object.entries(TAXES).map(([c, n]) => `<option value="${c}"${it.tax === c ? ' selected' : ''}>${n}</option>`).join('')}
+      </select></td>
       <td class="n"><input value="${it.discount}" data-i="${i}" data-k="discount" inputmode="decimal"></td>
       <td><button class="btn link" data-del="${i}" type="button">حذف</button></td>`;
     body.appendChild(tr);
   });
-  body.querySelectorAll('input').forEach((inp) => {
+  body.querySelectorAll('input, select').forEach((inp) => {
     inp.addEventListener('input', () => {
       const i = +inp.dataset.i, k = inp.dataset.k;
-      items[i][k] = k === 'description' ? inp.value : Number(inp.value || 0);
+      items[i][k] = (k === 'description' || k === 'unit' || k === 'tax') ? inp.value : Number(inp.value || 0);
       render();
     });
   });
@@ -862,7 +885,14 @@ async function render() {
   const order = {
     receiptNumber: $('receiptNo').value.trim() || 'A-1',
     items: items.filter((it) => it.description.trim()).map((it, i) => ({
-      internalCode: 'ITEM-' + (i + 1), description: it.description, quantity: it.quantity, unitPrice: it.unitPrice, discount: it.discount,
+      internalCode: 'ITEM-' + (i + 1),
+      description: it.description,
+      quantity: it.quantity,
+      unitPrice: it.unitPrice,
+      discount: it.discount,
+      unitType: it.unit || 'EA',
+      exempt: it.tax === '0',
+      vatRate: Number(it.tax),
     })),
   };
   let receipt;
@@ -881,11 +911,15 @@ async function render() {
   $('rNo').textContent = receipt.header.receiptNumber;
   $('rDate').textContent = receipt.header.dateTimeIssued;
   $('rDev').textContent = seller.deviceSerialNumber;
-  $('rItems').innerHTML = receipt.itemData.map((it) => `
-    <tr><td class="q">${it.quantity}</td><td>${it.description}</td>
-    <td class="num">${money(it.unitPrice)}</td><td class="num">${money(it.total)}</td></tr>`).join('');
+  $('rItems').innerHTML = receipt.itemData.map((it) => {
+    const lineVat = (it.taxableItems ?? []).reduce((a, t) => a + t.amount, 0);
+    return `<tr><td class="q">${it.quantity}${it.unitType && it.unitType !== 'EA' ? ' ' + it.unitType : ''}</td><td>${it.description}</td>
+    <td class="num">${money(it.unitPrice)}</td><td class="num">${lineVat ? money(lineVat) : '—'}</td><td class="num">${money(it.total)}</td></tr>`;
+  }).join('');
   $('rSales').textContent = money(receipt.totalSales);
-  $('rDiscRow').style.display = receipt.totalCommercialDiscount ? 'flex' : 'none';
+  const hasDiscount = !!receipt.totalCommercialDiscount;
+  $('rDiscRow').style.display = hasDiscount ? 'flex' : 'none';
+  $('rNetRow').style.display = hasDiscount ? 'flex' : 'none';
   $('rDisc').textContent = '-' + money(receipt.totalCommercialDiscount || 0);
   $('rNet').textContent = money(receipt.netAmount);
   $('rVat').textContent = money(receipt.taxTotals?.[0]?.amount ?? 0);
@@ -902,7 +936,8 @@ function showErrors(list) {
   box.innerHTML = '<b>محتاج تصحح:</b><ul>' + list.map((e) => `<li>${e}</li>`).join('') + '</ul>';
 }
 
-$('addItem').addEventListener('click', () => { items.push({ description: '', quantity: 1, unitPrice: 0, discount: 0 }); renderItems(); });
+$('sampleBtn').addEventListener('click', () => { items = SAMPLE.map((x) => ({ ...x })); renderItems(); render(); });
+$('addItem').addEventListener('click', () => { items.push({ description: '', quantity: 1, unitPrice: 0, discount: 0, unit: 'EA', tax: '14' }); renderItems(); });
 $('printBtn').addEventListener('click', () => window.print());
 $('jsonBtn').addEventListener('click', () => {
   if (!current) return;
@@ -910,6 +945,15 @@ $('jsonBtn').addEventListener('click', () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `receipt-${current.header.receiptNumber}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$('copyBtn').addEventListener('click', () => {
+  const css = [...document.styleSheets[0].cssRules].map((r) => r.cssText).join('\n');
+  const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>إيصال ${current ? current.header.receiptNumber : ''}</title><style>${css}</style></head><body style="background:#fff;padding:12px">${document.getElementById('receipt').outerHTML}</body></html>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  a.download = `receipt-${current ? current.header.receiptNumber : 'copy'}.html`;
   a.click();
   URL.revokeObjectURL(a.href);
 });
